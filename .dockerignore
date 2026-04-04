@@ -1,0 +1,20 @@
+# Backend
+backend/.env
+backend/.venv/
+backend/db.sqlite3
+backend/__pycache__/
+backend/**/__pycache__/
+backend/staticfiles/
+backend/media/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Docker
+postgres_data/
+
+# OS
+.DS_Store
+*.pyc
