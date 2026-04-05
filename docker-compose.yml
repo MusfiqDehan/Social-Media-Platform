@@ -4,7 +4,7 @@ services:
     container_name: smp-backend
     env_file: ./backend/.env
     environment:
-      - DJANGO_SETTINGS_MODULE=config.settings.production
+      - DJANGO_SETTINGS_MODULE=config.settings.development
     ports:
       - "8000:8000"
     depends_on:
