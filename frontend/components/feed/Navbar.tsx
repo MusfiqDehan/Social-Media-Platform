@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { useAuth } from "@/lib/AuthContext";
+import { resolveMediaUrl } from "@/lib/api";
 
 export default function Navbar() {
+  const { user } = useAuth();
+  const fullName = `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || "User";
+
   return (
     <nav className="navbar navbar-expand-lg navbar-light _header_nav _padd_t10">
       <div className="container _custom_container">
@@ -117,13 +122,13 @@ export default function Navbar() {
           <div className="_header_nav_profile">
             <div className="_header_nav_profile_image">
               <img
-                src="/images/profile.png"
+                src={resolveMediaUrl(user?.avatar) || "/images/profile.png"}
                 alt="Image"
                 className="_nav_profile_img"
               />
             </div>
             <div className="_header_nav_dropdown">
-              <p className="_header_nav_para">User</p>
+              <p className="_header_nav_para">{fullName}</p>
             </div>
           </div>
         </div>
