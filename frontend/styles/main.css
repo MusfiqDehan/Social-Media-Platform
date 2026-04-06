@@ -3432,6 +3432,12 @@
 ._dark_wrapper ._textarea {
     color:var(--bg2);
 }
+._dark_wrapper ._feed_textarea_label {
+    color: rgba(255, 255, 255, 0.78) !important;
+}
+._dark_wrapper ._feed_textarea_label svg path {
+    fill: rgba(255, 255, 255, 0.65);
+}
 ._dark_wrapper ._react_img1 {
     border:2px solid var(--bg5);
 }
