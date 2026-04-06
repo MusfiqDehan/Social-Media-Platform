@@ -28,6 +28,19 @@ class LikeToggleSerializer(serializers.Serializer):
             raise serializers.ValidationError("Invalid content_type. Use format: app_label.model")
         return ct
 
+    def validate(self, attrs):
+        content_type = attrs["content_type"]
+        object_id = attrs["object_id"]
+
+        model_class = content_type.model_class()
+        if model_class is None:
+            raise serializers.ValidationError({"content_type": "Invalid content_type model."})
+
+        if not model_class.objects.filter(pk=object_id).exists():
+            raise serializers.ValidationError({"object_id": "Target object does not exist."})
+
+        return attrs
+
 
 class ReplySerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source="author.full_name", read_only=True)
