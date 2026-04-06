@@ -1707,6 +1707,18 @@
     color: var(--color7);
     padding: 8px !important;
     height: auto !important;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    gap: 8px;
+}
+
+._feed_textarea_label svg {
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
 }
 ._textarea::-webkit-input-placeholder{
     font-size: 12px;
