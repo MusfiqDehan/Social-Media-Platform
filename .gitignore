@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 backend/config/__pycache__/
+backend/config/settings/__pycache__/
 *.py[codz]
 *$py.class
 
