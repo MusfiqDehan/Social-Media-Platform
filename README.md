@@ -2,7 +2,7 @@
 
 A full-stack social media application with a Django REST Framework backend, Next.js frontend, PostgreSQL database, and Nginx reverse proxy — all orchestrated with Docker Compose.
 
----
+ 
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@ A full-stack social media application with a Django REST Framework backend, Next
 - [Running the Project](#running-the-project)
 - [Running Tests](#running-tests)
 
----
+ 
 
 ## What Was Built
 
@@ -44,7 +44,7 @@ Next.js 16 App Router application with Bootstrap 5 styling.
 - Feed components: post creation, post cards with like/comment actions, comment section, sidebars
 - `apiFetch` in `lib/api.ts` implements transparent JWT access token refresh — on a `401` it silently calls the refresh endpoint, stores the new access token, and retries the original request
 
----
+ 
 
 ## Architecture & Key Decisions
 
@@ -70,7 +70,7 @@ The feed queryset uses `Exists(OuterRef(...))` subqueries for `is_liked` and `Co
 - `IsOwnerOrReadOnly` — Safe methods pass for anyone; write methods require `obj.author == request.user`
 - `IsOwner` — Any method requires ownership (used for delete-only endpoints)
 
----
+ 
 
 ## Design Priorities
 
@@ -134,12 +134,12 @@ Yes. Security and UX were treated as first-class concerns instead of tradeoffs a
 
 In short, the system was designed to be secure by default, readable for developers, and scalable for a high-read social feed, while still keeping the user-facing experience smooth and familiar.
 
----
+ 
 
 ## Tech Stack
 
 | Layer | Technology |
-|---|---|
+| | |
 | Backend | Django 6, Django REST Framework 3 |
 | Auth | JWT via `djangorestframework-simplejwt` |
 | API docs | `drf-spectacular` (Swagger + ReDoc) |
@@ -150,7 +150,7 @@ In short, the system was designed to be secure by default, readable for develope
 | Containerization | Docker Compose (backend, frontend, db, nginx) |
 | Tests | pytest + pytest-django |
 
----
+ 
 
 ## Running the Project
 
@@ -161,7 +161,7 @@ docker compose up --build
 ```
 
 | URL | Service |
-|---|---|
+| | |
 | `http://localhost` | Nginx (main entry point) |
 | `http://localhost:8000` | Django API |
 | `http://localhost:3000` | Next.js |
@@ -196,7 +196,7 @@ npm run dev
 
 API documentation is available at `http://localhost:8000/api/docs/` (Swagger UI) and `http://localhost:8000/api/redoc/`.
 
----
+ 
 
 ## Running Tests
 
