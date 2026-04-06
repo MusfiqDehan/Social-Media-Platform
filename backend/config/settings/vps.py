@@ -26,7 +26,7 @@ SECURE_HSTS_PRELOAD = True
 # ---------------------------------------------------------------------------
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS",
-    default="socialmedia-api.musfiqdehan.com",
+    default="socialmedia-api.musfiqdehan.com,socialmedia.musfiqdehan.com",
     cast=Csv(),
 )
 
