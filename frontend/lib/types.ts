@@ -47,6 +47,7 @@ export interface Comment {
   content: string;
   like_count: number;
   is_liked: boolean;
+  reply_count: number;
   replies: Reply[];
   created_at: string;
 }
@@ -60,6 +61,12 @@ export interface Reply {
   like_count: number;
   is_liked: boolean;
   created_at: string;
+}
+
+export interface LikeUser {
+  id: string;
+  full_name: string;
+  avatar: string | null;
 }
 
 export interface PaginatedResponse<T> {

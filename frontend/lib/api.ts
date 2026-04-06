@@ -1,4 +1,5 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_ROOT = API_BASE.replace(/\/api\/v1\/?$/, "");
 
 function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -45,7 +46,7 @@ export async function apiFetch<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
-  let token = getAccessToken();
+  const token = getAccessToken();
 
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string>),
@@ -76,4 +77,11 @@ export async function apiFetch<T>(
 
   if (res.status === 204) return {} as T;
   return res.json();
+}
+
+export function resolveMediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  if (path.startsWith("/")) return `${API_ROOT}${path}`;
+  return `${API_ROOT}/${path}`;
 }
