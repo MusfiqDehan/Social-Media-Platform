@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
-import type { Post, Comment, PaginatedResponse } from "@/lib/types";
+import { apiFetch, resolveMediaUrl } from "@/lib/api";
+import type { Post, Comment, PaginatedResponse, LikeUser } from "@/lib/types";
 import CommentSection from "./CommentSection";
 
 interface PostCardProps {
@@ -27,18 +27,43 @@ export default function PostCard({ post }: PostCardProps) {
   const [showComments, setShowComments] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
+  const [showLikers, setShowLikers] = useState(false);
+  const [likers, setLikers] = useState<LikeUser[]>([]);
+  const [likersLoaded, setLikersLoaded] = useState(false);
 
   const toggleLike = async () => {
     try {
       const res = await apiFetch<{ liked: boolean }>(
-        `/interactions/likes/?content_type=post&object_id=${post.id}`,
-        { method: "POST" }
+        "/interactions/likes/",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            content_type: "posts.post",
+            object_id: post.id,
+          }),
+        }
       );
       setLiked(res.liked);
       setLikeCount((c) => (res.liked ? c + 1 : c - 1));
+      setLikersLoaded(false);
     } catch {
       // ignore
     }
+  };
+
+  const toggleLikers = async () => {
+    if (!likersLoaded) {
+      try {
+        const res = await apiFetch<LikeUser[]>(
+          `/interactions/likes/list/?content_type=posts.post&object_id=${post.id}`
+        );
+        setLikers(res);
+        setLikersLoaded(true);
+      } catch {
+        // ignore
+      }
+    }
+    setShowLikers((prev) => !prev);
   };
 
   const loadComments = async () => {
@@ -68,7 +93,7 @@ export default function PostCard({ post }: PostCardProps) {
           <div className="_feed_inner_timeline_post_box">
             <div className="_feed_inner_timeline_post_box_image">
               <img
-                src={post.author_avatar || "/images/post_img.png"}
+                src={resolveMediaUrl(post.author_avatar) || "/images/post_img.png"}
                 alt=""
                 className="_post_img"
               />
@@ -89,15 +114,18 @@ export default function PostCard({ post }: PostCardProps) {
         <h4 className="_feed_inner_timeline_post_title">{post.content}</h4>
         {post.image && (
           <div className="_feed_inner_timeline_image">
-            <img src={post.image} alt="" className="_time_img" />
+            <img src={resolveMediaUrl(post.image) || post.image} alt="" className="_time_img" />
           </div>
         )}
       </div>
       <div className="_feed_inner_timeline_total_reacts _padd_r24 _padd_l24 _mar_b26">
-        <div className="_feed_inner_timeline_total_reacts_image">
-          <p className="_feed_inner_timeline_total_reacts_para">
-            {likeCount} Like{likeCount !== 1 ? "s" : ""}
-          </p>
+        <div className="_feed_inner_timeline_total_reacts_image" onClick={toggleLikers}>
+          <img src="/images/react_img1.png" alt="" className="_react_img1" />
+          <img src="/images/react_img2.png" alt="" className="_react_img" />
+          <img src="/images/react_img3.png" alt="" className="_react_img _rect_img_mbl_none" />
+          <img src="/images/react_img4.png" alt="" className="_react_img _rect_img_mbl_none" />
+          <img src="/images/react_img5.png" alt="" className="_react_img _rect_img_mbl_none" />
+          <p className="_feed_inner_timeline_total_reacts_para">{likeCount > 99 ? "99+" : `${likeCount}`}</p>
         </div>
         <div className="_feed_inner_timeline_total_reacts_txt">
           <p className="_feed_inner_timeline_total_reacts_para1">
@@ -107,6 +135,48 @@ export default function PostCard({ post }: PostCardProps) {
           </p>
         </div>
       </div>
+      {showLikers && (
+        <div className="_padd_l24 _padd_r24 _mar_b16">
+          <div className="_feed_inner_comment_box">
+            <div style={{ padding: "12px" }}>
+              <div className="_feed_right_inner_area_card_content _mar_b24">
+                <h4 className="_feed_right_inner_area_card_content_title _title5">
+                  Liked By
+                </h4>
+              </div>
+              {likers.length === 0 ? (
+                <div className="_feed_right_inner_area_card_ppl" style={{ marginBottom: 0 }}>
+                  <div className="_feed_right_inner_area_card_ppl_box">
+                    <div className="_feed_right_inner_area_card_ppl_image">
+                      <img src="/images/comment_img.png" alt="" className="_box_ppl_img" />
+                    </div>
+                    <div className="_feed_right_inner_area_card_ppl_txt">
+                      <h4 className="_feed_right_inner_area_card_ppl_title">No likes yet</h4>
+                      <p className="_feed_right_inner_area_card_ppl_para">Be the first to like this post</p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  {likers.map((u) => (
+                    <div key={u.id} className="_feed_right_inner_area_card_ppl" style={{ marginBottom: 8 }}>
+                      <div className="_feed_right_inner_area_card_ppl_box">
+                        <div className="_feed_right_inner_area_card_ppl_image">
+                          <img src={resolveMediaUrl(u.avatar) || "/images/comment_img.png"} alt="" className="_box_ppl_img" />
+                        </div>
+                        <div className="_feed_right_inner_area_card_ppl_txt">
+                          <h4 className="_feed_right_inner_area_card_ppl_title">{u.full_name}</h4>
+                          <p className="_feed_right_inner_area_card_ppl_para">Liked this post</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="_feed_inner_timeline_reaction">
         <button
           className={`_feed_inner_timeline_reaction_emoji _feed_reaction ${liked ? "_feed_reaction_active" : ""}`}
@@ -114,30 +184,9 @@ export default function PostCard({ post }: PostCardProps) {
         >
           <span className="_feed_inner_timeline_reaction_link">
             <span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="19"
-                height="19"
-                fill="none"
-                viewBox="0 0 19 19"
-              >
-                <path
-                  fill="#FFCC4D"
-                  d="M9.5 19a9.5 9.5 0 100-19 9.5 9.5 0 000 19z"
-                />
-                <path
-                  fill="#664500"
-                  d="M9.5 11.083c-1.912 0-3.181-.222-4.75-.527-.358-.07-1.056 0-1.056 1.055 0 2.111 2.425 4.75 5.806 4.75 3.38 0 5.805-2.639 5.805-4.75 0-1.055-.697-1.125-1.055-1.055-1.57.305-2.838.527-4.75.527z"
-                />
-                <path
-                  fill="#fff"
-                  d="M4.75 11.611s1.583.528 4.75.528 4.75-.528 4.75-.528-1.056 2.111-4.75 2.111-4.75-2.11-4.75-2.11z"
-                />
-                <path
-                  fill="#664500"
-                  d="M6.333 8.972c.729 0 1.32-.827 1.32-1.847s-.591-1.847-1.32-1.847c-.729 0-1.32.827-1.32 1.847s.591 1.847 1.32 1.847zM12.667 8.972c.729 0 1.32-.827 1.32-1.847s-.591-1.847-1.32-1.847c-.729 0-1.32.827-1.32 1.847s.591 1.847 1.32 1.847z"
-                />
-              </svg>{" "}
+              <span aria-hidden="true" style={{ fontSize: "18px", lineHeight: 1 }}>
+                👍
+              </span>{" "}
               {liked ? "Liked" : "Like"}
             </span>
           </span>
