@@ -153,6 +153,12 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Social Media Platform API",
     "DESCRIPTION": "API documentation for the Social Media Platform.",
     "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "TAGS": [
+        {"name": "identity", "description": "Authentication and user profile endpoints."},
+        {"name": "posts", "description": "Post feed, creation, and post management endpoints."},
+        {"name": "interactions", "description": "Likes, comments, and replies endpoints."},
+    ],
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
