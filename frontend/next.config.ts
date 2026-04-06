@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
         protocol: "http",
         hostname: "localhost",
       },
+      {
+        protocol: "https",
+        hostname: "socialmedia-api.musfiqdehan.com",
+      },
     ],
   },
 };
