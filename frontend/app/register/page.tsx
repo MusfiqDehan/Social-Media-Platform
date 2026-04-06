@@ -221,6 +221,7 @@ export default function RegisterPage() {
                           type="submit"
                           className="_social_registration_form_btn_link _btn1"
                           disabled={loading}
+                          style={{ whiteSpace: "nowrap" }}
                         >
                           {loading ? "Registering..." : "Register now"}
                         </button>
