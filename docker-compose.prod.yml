@@ -17,15 +17,17 @@ services:
       - smp_network
       - traefik_proxy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/admin/login/')"]
+      test: ["CMD", "python", "-c", "import urllib.request; req=urllib.request.Request('http://localhost:8002/admin/login/', headers={'Host':'socialmedia-api.musfiqdehan.com'}); urllib.request.urlopen(req)"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 30s
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
       - "traefik.http.routers.smp-backend.rule=Host(`socialmedia-api.musfiqdehan.com`)"
       - "traefik.http.routers.smp-backend.entrypoints=websecure"
+      - "traefik.http.routers.smp-backend.tls=true"
       - "traefik.http.services.smp-backend.loadbalancer.server.port=8002"
     restart: unless-stopped
 
@@ -56,8 +58,10 @@ services:
       start_period: 30s
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
       - "traefik.http.routers.smp-frontend.rule=Host(`socialmedia.musfiqdehan.com`)"
       - "traefik.http.routers.smp-frontend.entrypoints=websecure"
+      - "traefik.http.routers.smp-frontend.tls=true"
       - "traefik.http.services.smp-frontend.loadbalancer.server.port=3002"
     restart: unless-stopped
 

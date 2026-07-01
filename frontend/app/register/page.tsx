@@ -4,6 +4,11 @@ import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
+import {
+  getEmailValidationError,
+  getPasswordConfirmValidationError,
+  getPasswordValidationError,
+} from "@/lib/validation";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -13,12 +18,43 @@ export default function RegisterPage() {
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [agree, setAgree] = useState(true);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordConfirmError, setPasswordConfirmError] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const router = useRouter();
 
+  const validateEmail = (value: string) => {
+    const nextError = getEmailValidationError(value);
+    setEmailError(nextError);
+    return !nextError;
+  };
+
+  const validatePassword = (value: string) => {
+    const nextError = getPasswordValidationError(value);
+    setPasswordError(nextError);
+    return !nextError;
+  };
+
+  const validatePasswordConfirm = (nextPassword: string, nextPasswordConfirm: string) => {
+    const nextError = getPasswordConfirmValidationError(nextPassword, nextPasswordConfirm);
+    setPasswordConfirmError(nextError);
+    return !nextError;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const trimmedEmail = email.trim();
+
+    const isEmailValid = validateEmail(trimmedEmail);
+    const isPasswordValid = validatePassword(password);
+    const isPasswordConfirmValid = validatePasswordConfirm(password, passwordConfirm);
+
+    if (!isEmailValid || !isPasswordValid || !isPasswordConfirmValid) {
+      return;
+    }
+
     if (!agree) {
       setError("You must agree to terms & conditions");
       return;
@@ -27,7 +63,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register({
-        email,
+        email: trimmedEmail,
         first_name: firstName,
         last_name: lastName,
         password,
@@ -159,11 +195,22 @@ export default function RegisterPage() {
                         </label>
                         <input
                           type="email"
-                          className="form-control _social_registration_input"
+                          className={`form-control _social_registration_input ${emailError ? "is-invalid" : ""}`}
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            const nextEmail = e.target.value;
+                            setEmail(nextEmail);
+                            if (emailError) {
+                              validateEmail(nextEmail);
+                            }
+                          }}
+                          onBlur={(e) => validateEmail(e.target.value)}
                           required
+                          aria-invalid={emailError ? "true" : "false"}
                         />
+                        {emailError && (
+                          <div className="invalid-feedback d-block">{emailError}</div>
+                        )}
                       </div>
                     </div>
                     <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
@@ -173,11 +220,25 @@ export default function RegisterPage() {
                         </label>
                         <input
                           type="password"
-                          className="form-control _social_registration_input"
+                          className={`form-control _social_registration_input ${passwordError ? "is-invalid" : ""}`}
                           value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          onChange={(e) => {
+                            const nextPassword = e.target.value;
+                            setPassword(nextPassword);
+                            if (passwordError) {
+                              validatePassword(nextPassword);
+                            }
+                            if (passwordConfirm || passwordConfirmError) {
+                              validatePasswordConfirm(nextPassword, passwordConfirm);
+                            }
+                          }}
+                          onBlur={(e) => validatePassword(e.target.value)}
                           required
+                          aria-invalid={passwordError ? "true" : "false"}
                         />
+                        {passwordError && (
+                          <div className="invalid-feedback d-block">{passwordError}</div>
+                        )}
                       </div>
                     </div>
                     <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">
@@ -187,11 +248,22 @@ export default function RegisterPage() {
                         </label>
                         <input
                           type="password"
-                          className="form-control _social_registration_input"
+                          className={`form-control _social_registration_input ${passwordConfirmError ? "is-invalid" : ""}`}
                           value={passwordConfirm}
-                          onChange={(e) => setPasswordConfirm(e.target.value)}
+                          onChange={(e) => {
+                            const nextPasswordConfirm = e.target.value;
+                            setPasswordConfirm(nextPasswordConfirm);
+                            if (passwordConfirmError) {
+                              validatePasswordConfirm(password, nextPasswordConfirm);
+                            }
+                          }}
+                          onBlur={(e) => validatePasswordConfirm(password, e.target.value)}
                           required
+                          aria-invalid={passwordConfirmError ? "true" : "false"}
                         />
+                        {passwordConfirmError && (
+                          <div className="invalid-feedback d-block">{passwordConfirmError}</div>
+                        )}
                       </div>
                     </div>
                   </div>

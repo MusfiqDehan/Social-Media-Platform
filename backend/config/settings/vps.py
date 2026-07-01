@@ -1,5 +1,5 @@
 """
-VPS production settings — no AWS required, nginx serves static/media files.
+VPS production settings — no AWS required, Django serves local static/media files.
 """
 from .base import *  # noqa: F401,F403
 from decouple import config, Csv
@@ -61,7 +61,9 @@ DATABASES = {
 }
 
 # ---------------------------------------------------------------------------
-# Static & Media — served by nginx from Docker volumes
+# Static & Media — served locally from Docker volumes via Django
 # ---------------------------------------------------------------------------
 STATIC_URL = "https://socialmedia-api.musfiqdehan.com/static/"
 MEDIA_URL = "https://socialmedia-api.musfiqdehan.com/media/"
+SERVE_STATIC_LOCALLY = True
+SERVE_MEDIA_LOCALLY = True

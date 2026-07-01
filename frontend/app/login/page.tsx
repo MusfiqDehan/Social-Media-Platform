@@ -4,21 +4,35 @@ import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
+import { getEmailValidationError } from "@/lib/validation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
 
+  const validateEmail = (value: string) => {
+    const nextError = getEmailValidationError(value);
+    setEmailError(nextError);
+    return !nextError;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    const trimmedEmail = email.trim();
+
+    if (!validateEmail(trimmedEmail)) {
+      return;
+    }
+
     setLoading(true);
     try {
-      await login({ email, password });
+      await login({ email: trimmedEmail, password });
       router.push("/feed");
     } catch (err: unknown) {
       const apiErr = err as { data?: { error?: { message?: string } } };
@@ -107,11 +121,22 @@ export default function LoginPage() {
                         </label>
                         <input
                           type="email"
-                          className="form-control _social_login_input"
+                          className={`form-control _social_login_input ${emailError ? "is-invalid" : ""}`}
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            const nextEmail = e.target.value;
+                            setEmail(nextEmail);
+                            if (emailError) {
+                              validateEmail(nextEmail);
+                            }
+                          }}
+                          onBlur={(e) => validateEmail(e.target.value)}
                           required
+                          aria-invalid={emailError ? "true" : "false"}
                         />
+                        {emailError && (
+                          <div className="invalid-feedback d-block">{emailError}</div>
+                        )}
                       </div>
                     </div>
                     <div className="col-xl-12 col-lg-12 col-md-12 col-sm-12">

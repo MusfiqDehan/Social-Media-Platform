@@ -6,7 +6,7 @@ services:
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.development
     ports:
-      - "8000:8000"
+      - "8002:8002"
     depends_on:
       db:
         condition: service_healthy
@@ -18,9 +18,11 @@ services:
     build: ./frontend
     container_name: smp-frontend
     environment:
-      - NEXT_PUBLIC_API_URL=http://backend:8000/api/v1
+      - NEXT_PUBLIC_API_URL=http://backend:8002/api/v1
+      - PORT=3002
+      - HOSTNAME=0.0.0.0
     ports:
-      - "3000:3000"
+      - "3002:3002"
     depends_on:
       - backend
 
